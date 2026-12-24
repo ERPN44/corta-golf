@@ -104,7 +104,7 @@ function renderOneScorecard(targetId,isNet){
  const completeSecond=roundStats.filter(x=>x.secondCount===9);
  const bestFirst=completeFirst.length?Math.min(...completeFirst.map(x=>x.first)):null;
  const bestSecond=completeSecond.length?Math.min(...completeSecond.map(x=>x.second)):null;
- const completeTotal=roundStats.filter(x=>x.firstCount===9&&x.secondCount===9);
+ const completeTotal=roundStats.filter(x=>x.first!==null&&x.second!==null);
  const bestTotal=completeTotal.length?Math.min(...completeTotal.map(x=>x.first+x.second)):null;
  const pars=holes.map((h,k)=>captured[k]?Number(h.par||4):null);
  const sumPar=(from,to)=>{const part=pars.slice(from,to).filter(v=>v!==null);return part.length?part.reduce((a,b)=>a+b,0):null};
@@ -120,7 +120,7 @@ function renderOneScorecard(targetId,isNet){
   html+='<td class="round-total '+(firstBest?'best-score':'')+'">'+scorecardCell(r.first,firstBest?'best':'')+'</td>';
   for(let k=9;k<18;k++)html+='<td>'+scorecardCell(r.vals[k])+'</td>';
   html+='<td class="round-total '+(secondBest?'best-score':'')+'">'+scorecardCell(r.second,secondBest?'best':'')+'</td>';
-  const full=r.firstCount===9&&r.secondCount===9? r.first+r.second:null;
+  const full=r.first!==null&&r.second!==null? r.first+r.second:null;
   const totalBest=bestTotal!==null&&full===bestTotal;
   html+='<td class="grand-total '+(totalBest?'best-score':'')+'">'+scorecardCell(full,totalBest?'best':'')+'</td></tr>';
  });
