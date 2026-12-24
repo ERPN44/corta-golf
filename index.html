@@ -100,8 +100,8 @@ function renderOneScorecard(targetId,isNet){
   const sum=(from,to)=>{const part=vals.slice(from,to).filter(v=>v!==null);return part.length?part.reduce((a,b)=>a+b,0):null};
   return {vals,first:sum(0,9),second:sum(9,18),firstCount:vals.slice(0,9).filter(v=>v!==null).length,secondCount:vals.slice(9,18).filter(v=>v!==null).length};
  });
- const completeFirst=roundStats.filter(x=>x.firstCount===9);
- const completeSecond=roundStats.filter(x=>x.secondCount===9);
+ const completeFirst=roundStats.filter(x=>x.first!==null);
+ const completeSecond=roundStats.filter(x=>x.second!==null);
  const bestFirst=completeFirst.length?Math.min(...completeFirst.map(x=>x.first)):null;
  const bestSecond=completeSecond.length?Math.min(...completeSecond.map(x=>x.second)):null;
  const completeTotal=roundStats.filter(x=>x.first!==null&&x.second!==null);
@@ -124,7 +124,7 @@ function renderOneScorecard(targetId,isNet){
   const totalBest=bestTotal!==null&&full===bestTotal;
   html+='<td class="grand-total '+(totalBest?'best-score':'')+'">'+scorecardCell(full,totalBest?'best':'')+'</td></tr>';
  });
- html+='</tbody></table></div><p class="scorecard-legend">El círculo señala el menor total de la primera vuelta, segunda vuelta y los 18 hoyos. Los empates también se marcan; los subtotales completos se comparan aunque falte capturar a otro jugador.</p>';
+ html+='</tbody></table></div><p class="scorecard-legend">El círculo señala el menor total de la primera vuelta, segunda vuelta y los 18 hoyos. Los empates también se marcan; los subtotales disponibles se comparan aunque la vuelta no esté completa.</p>';
  el(targetId).innerHTML=html;
 }
 function renderScorecards(){
