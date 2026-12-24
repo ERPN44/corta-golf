@@ -65,7 +65,7 @@ body{background:#eef2ee!important}.wrap{max-width:680px!important;padding:12px 1
 @media(max-width:390px){.beta-player{padding:11px 9px}.beta-step{width:40px;height:43px}.beta-extras label{font-size:9px;padding:6px}.beta-score{font-size:23px}}
 </style></head>
 <body><main class="wrap">
-<header class="top"><small>TARJETA DE APUESTAS</small><h1>⛳ CORTA</h1><p>Captura hoyo por hoyo · resultados y liquidación</p><span class="app-version">BETA 2.1.1</span></header>
+<header class="top"><small>TARJETA DE APUESTAS</small><h1>⛳ CORTA</h1><p>Captura hoyo por hoyo · resultados y liquidación</p><span class="app-version">BETA 2.1.2</span></header>
 <section id="setup" class="card"><h2>Configuración de la ronda</h2><div class="field"><label>NÚMERO DE JUGADORES</label><div class="seg" id="countChoices"><button data-count="4" class="active">4 jugadores</button><button data-count="5">5 jugadores</button><button data-count="6">6 jugadores</button></div></div><div class="field"><label>VALOR DE CADA PUNTO ($)</label><input id="pointValue" type="number" min="0" step="any" value="10"></div><div class="field"><label>JUGADORES Y HÁNDICAPS</label><div class="players player-head"><span>NOMBRE</span><span>HÁNDICAP</span></div><div id="playerFields"></div></div><button id="startBtn" class="btn">Guardar jugadores y abrir tarjeta</button><p class="muted">Puedes volver a editar jugadores y hándicaps durante la ronda. Los datos se guardan en este dispositivo.</p></section>
 <section id="game" class="hidden">
 <div class="card"><div class="mode-tabs"><button id="individualTab" class="active">Individual</button><button id="pairsTab">Parejas</button><button id="resultsTab">Tarjetas</button></div></div>
@@ -120,6 +120,11 @@ state.pair.values=Array.isArray(state.pair.values)?state.pair.values:['50','50',
 state.pair.base=Array.isArray(state.pair.base)?state.pair.base:[0,1];
 state.pair.teams=Array.isArray(state.pair.teams)?state.pair.teams:[[0,1],[2,3],[4,5]];
 state.holes.forEach(h=>{if(h.pairSaved===undefined)h.pairSaved=false;if(h.pairResult===undefined)h.pairResult=null});
+state.holes.forEach(h=>{
+ h.honors=Array.from({length:state.count},(_,i)=>{const v=Number(h.honors?.[i]??0);return Number.isFinite(v)?v:0});
+ h.oyes=Array.from({length:state.count},(_,i)=>h.oyes?.[i]??'');
+ if(h.saved&&Array.isArray(h.scores)&&h.scores.length>=state.count)h.result=calculate(h);
+});
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
 function persist(){localStorage.setItem(KEY,JSON.stringify(state))}
 function el(id){return document.getElementById(id)}
