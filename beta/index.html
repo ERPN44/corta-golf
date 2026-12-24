@@ -39,9 +39,33 @@ table{font-variant-numeric:tabular-nums}
 .hidden{display:none!important}
 @media(max-width:430px){.wrap{padding:9px 10px 30px!important}.top{padding:20px 17px!important;border-radius:19px!important}.card{padding:13px!important;border-radius:16px!important}.holebar{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:5px!important}.holebtn{min-height:37px!important;padding:7px 0!important}.mode-tabs button{font-size:12px!important;padding:8px 3px!important}}
 </style>
-</head>
+<style id="corta-beta-21">
+body{background:#eef2ee!important}.wrap{max-width:680px!important;padding:12px 12px 34px!important}
+.top{border-radius:25px!important;padding:25px 20px!important;text-align:left!important;background:radial-gradient(circle at 90% 10%,#477b5a 0,transparent 34%),linear-gradient(135deg,#09271d,#1d5b3e)!important}
+.top h1{font-size:36px!important}.top p{font-size:14px!important}
+.card{border:1px solid #dfe8e1!important;border-radius:19px!important;box-shadow:0 7px 22px #123d2d0d!important;padding:15px!important}
+.mode-tabs{position:sticky!important;top:5px!important;z-index:20!important;background:#e8eee9!important;padding:5px!important;border-radius:15px!important;box-shadow:0 4px 14px #10251f12!important}
+.mode-tabs button{border:0!important;border-radius:11px!important;font-size:13px!important}
+#individualPanel>.card:first-child{background:#fff!important}
+#holeTitle{font-size:24px!important;letter-spacing:.03em!important}
+#holeStatus{font-size:10px!important}
+#holeButtons{grid-template-columns:repeat(9,minmax(0,1fr))!important;gap:5px!important}
+#holeButtons .holebtn{position:relative;min-height:39px!important;padding:6px 0!important;font-size:13px!important}
+#holeButtons .holebtn small{display:block;font-size:8px;line-height:8px}
+#holeButtons .holebtn.done{background:#e6f1ea!important;color:#174b37!important;border-color:#b9d2c0!important}
+#holeButtons .holebtn.active{background:#174b37!important;color:#fff!important}
+.beta-player{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;align-items:center;padding:13px 12px;margin:9px 0;border:1px solid #e0e9e2;border-radius:16px;background:linear-gradient(135deg,#fff,#f8fbf8)}
+.beta-player-info{display:flex;flex-direction:column;gap:4px;min-width:0}.beta-player-info strong{font-size:16px;color:#173c2b;overflow-wrap:anywhere}.beta-player-info span{font-size:11px;color:#708176;font-weight:700}
+.beta-score-control{display:flex;align-items:center;gap:9px}.beta-step{width:43px;height:45px;border:0;border-radius:13px;background:#e6f0e8;color:#174b35;font-size:25px;font-weight:800}.beta-step:active{transform:scale(.96)}
+.beta-score{min-width:32px;text-align:center;font-size:25px;color:#173c2b;font-variant-numeric:tabular-nums}
+.beta-extras{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:9px}.beta-extras label{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f0f5f1;padding:7px 9px;border-radius:10px;font-size:10px;letter-spacing:.06em}.beta-extras select{width:72px;min-height:36px;padding:5px 8px;border:0!important;background:white!important;font-weight:800}
+#calcBtn{min-height:54px!important;font-size:16px!important;letter-spacing:.02em}
+#prevBtn,#nextBtn{min-height:45px!important}
+#adv,#parChoices button{min-height:44px!important}
+@media(max-width:390px){.beta-player{padding:11px 9px}.beta-step{width:40px;height:43px}.beta-extras label{font-size:9px;padding:6px}.beta-score{font-size:23px}}
+</style></head>
 <body><main class="wrap">
-<header class="top"><small>TARJETA DE APUESTAS</small><h1>⛳ CORTA</h1><p>Captura hoyo por hoyo · resultados y liquidación</p><span class="app-version">BETA 2.0.0</span></header>
+<header class="top"><small>TARJETA DE APUESTAS</small><h1>⛳ CORTA</h1><p>Captura hoyo por hoyo · resultados y liquidación</p><span class="app-version">BETA 2.1.0</span></header>
 <section id="setup" class="card"><h2>Configuración de la ronda</h2><div class="field"><label>NÚMERO DE JUGADORES</label><div class="seg" id="countChoices"><button data-count="4" class="active">4 jugadores</button><button data-count="5">5 jugadores</button><button data-count="6">6 jugadores</button></div></div><div class="field"><label>VALOR DE CADA PUNTO ($)</label><input id="pointValue" type="number" min="0" step="any" value="10"></div><div class="field"><label>JUGADORES Y HÁNDICAPS</label><div class="players player-head"><span>NOMBRE</span><span>HÁNDICAP</span></div><div id="playerFields"></div></div><button id="startBtn" class="btn">Guardar jugadores y abrir tarjeta</button><p class="muted">Puedes volver a editar jugadores y hándicaps durante la ronda. Los datos se guardan en este dispositivo.</p></section>
 <section id="game" class="hidden">
 <div class="card"><div class="mode-tabs"><button id="individualTab" class="active">Individual</button><button id="pairsTab">Parejas</button><button id="resultsTab">Tarjetas</button></div></div>
@@ -104,12 +128,29 @@ function signed(v){return v>0?'+'+v:String(v)}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderSetup(){el('setup').classList.remove('hidden');el('game').classList.add('hidden');document.querySelectorAll('[data-count]').forEach(b=>b.classList.toggle('active',Number(b.dataset.count)===draftCount));el('pointValue').value=state.pointValue;el('playerFields').innerHTML=Array.from({length:draftCount},(_,i)=>`<div class="players"><input data-name="${i}" aria-label="Nombre jugador ${i+1}" placeholder="Jugador ${i+1}" value="${esc(draftPlayers[i]?.name||'')}"><select data-hcp="${i}" aria-label="Hándicap jugador ${i+1}"><option value="" ${draftPlayers[i]?.hcp===''||draftPlayers[i]?.hcp==null?'selected':''} disabled>HCP</option>${Array.from({length:37},(_,v)=>`<option value="${v}" ${String(draftPlayers[i]?.hcp??'')===String(v)?'selected':''}>${v}</option>`).join('')}</select></div>`).join('');el('playerFields').querySelectorAll('[data-name]').forEach(x=>x.oninput=()=>draftPlayers[+x.dataset.name].name=x.value);el('playerFields').querySelectorAll('[data-hcp]').forEach(x=>x.onchange=()=>draftPlayers[+x.dataset.hcp].hcp=x.value)}
 function render(){el('setup').classList.add('hidden');el('game').classList.remove('hidden');el('individualPanel').classList.toggle('hidden',activeMode!=='individual');el('pairsPanel').classList.toggle('hidden',activeMode!=='pairs');el('resultsPanel').classList.toggle('hidden',activeMode!=='results');el('individualTab').classList.toggle('active',activeMode==='individual');el('pairsTab').classList.toggle('active',activeMode==='pairs');el('resultsTab').classList.toggle('active',activeMode==='results');if(activeMode==='pairs'){renderPairs();return}if(activeMode==='results'){renderScorecards();return}renderIndividual()}
-function renderIndividual(){const h=state.holes[state.current];el('holeTitle').textContent='Hoyo '+(state.current+1);el('holeStatus').textContent=h.saved?'Capturado':'Pendiente';el('adv').value=h.adv;document.querySelectorAll('[data-par]').forEach(b=>b.classList.toggle('active',b.dataset.par===h.par));el('scoreFields').innerHTML=state.players.slice(0,state.count).map((p,i)=>`<div class="score-row"><strong>${esc(p.name)}<span class="sub"> · HCP ${esc(p.hcp)}</span></strong><div class="score-control">${activeScoreEditor===i?`<button type="button" class="score-step" data-score-minus="${i}" aria-label="Quitar golpe a ${esc(p.name)}">−</button><span class="score-value" aria-live="polite">${Number(h.scores[i]??h.par)}</span><button type="button" class="score-step" data-score-plus="${i}" aria-label="Agregar golpe a ${esc(p.name)}">+</button><button type="button" class="score-done" data-score-done="${i}">Listo</button>`:`<button type="button" class="score-value" data-score-open="${i}" aria-label="Editar golpes de ${esc(p.name)}">${Number(h.scores[i]??h.par)}</button>`}</div><select data-honor="${i}" aria-label="Honores ${esc(p.name)}">${[0,1,2,3].map(v=>`<option value="${v}" ${(Number(h.honors[i]||0)===v)?'selected':''}>${v}</option>`).join('')}</select><select data-oye="${i}" aria-label="O'yes ${esc(p.name)}"><option value="">—</option>${Array.from({length:state.count},(_,j)=>`<option value="${j+1}" ${String(h.oyes[i]||'')===String(j+1)?'selected':''}>${j+1}º</option>`).join('')}</select></div>`).join('');
- const updateIndividualScore=(i,delta)=>{h.scores[i]=Math.max(0,Number(h.scores[i]??h.par)+delta);h.saved=false;h.pairSaved=false;persist();renderIndividual()};
- el('scoreFields').querySelectorAll('[data-score-open]').forEach(x=>x.onclick=()=>{activeScoreEditor=Number(x.dataset.scoreOpen);renderIndividual()});
+function renderIndividual(){
+ const h=state.holes[state.current];
+ el('holeTitle').textContent='HOYO '+String(state.current+1).padStart(2,'0');
+ el('holeStatus').textContent=h.saved?'✓ GUARDADO':'EN CAPTURA';
+ el('adv').value=h.adv;
+ document.querySelectorAll('[data-par]').forEach(b=>b.classList.toggle('active',b.dataset.par===h.par));
+ el('scoreFields').innerHTML=state.players.slice(0,state.count).map((p,i)=>`<article class="beta-player">
+  <div class="beta-player-info"><strong>${esc(p.name||('Jugador '+(i+1)))}</strong><span>HCP ${esc(p.hcp)}</span></div>
+  <div class="beta-score-control"><button type="button" class="beta-step" data-score-minus="${i}" aria-label="Quitar golpe">−</button><strong class="beta-score">${Number(h.scores[i]??h.par)}</strong><button type="button" class="beta-step" data-score-plus="${i}" aria-label="Agregar golpe">+</button></div>
+  <div class="beta-extras"><label>HONOR<select data-honor="${i}">${[0,1,2,3].map(v=>`<option value="${v}" ${Number(h.honors[i]||0)===v?'selected':''}>${v}</option>`).join('')}</select></label><label>O'YES<select data-oye="${i}"><option value="">—</option>${Array.from({length:state.count},(_,j)=>`<option value="${j+1}" ${String(h.oyes[i]||'')===String(j+1)?'selected':''}>${j+1}º</option>`).join('')}</select></label></div>
+ </article>`).join('');
+ const updateIndividualScore=(i,delta)=>{h.scores[i]=Math.max(1,Number(h.scores[i]??h.par)+delta);h.saved=false;h.pairSaved=false;persist();renderIndividual()};
  el('scoreFields').querySelectorAll('[data-score-minus]').forEach(x=>x.onclick=()=>updateIndividualScore(Number(x.dataset.scoreMinus),-1));
  el('scoreFields').querySelectorAll('[data-score-plus]').forEach(x=>x.onclick=()=>updateIndividualScore(Number(x.dataset.scorePlus),1));
- el('scoreFields').querySelectorAll('[data-score-done]').forEach(x=>x.onclick=()=>{activeScoreEditor=null;renderIndividual()});el('scoreFields').querySelectorAll('[data-honor]').forEach(x=>x.onchange=()=>{h.honors[+x.dataset.honor]=Number(x.value);h.saved=false;persist();renderStatusOnly()});el('scoreFields').querySelectorAll('[data-oye]').forEach(x=>x.onchange=()=>{h.oyes[+x.dataset.oye]=x.value;h.saved=false;persist();renderStatusOnly()});el('adv').onchange=()=>{h.adv=el('adv').value;h.saved=false;h.pairSaved=false;persist();renderStatusOnly()};el('holeButtons').innerHTML=state.holes.map((x,i)=>`<button class="holebtn ${i===state.current?'active':''} ${x.saved?'done':''}" data-hole="${i}">${i+1}</button>`).join('');el('holeButtons').querySelectorAll('[data-hole]').forEach(b=>b.onclick=()=>{state.current=+b.dataset.hole;persist();render()});el('progress').textContent=state.holes.filter(x=>x.saved).length+' / 18 capturados';el('prevBtn').disabled=state.current===0;el('nextBtn').disabled=state.current===17;el('holeResult').classList.toggle('hidden',!h.saved);if(h.saved)renderHoleResult(h.result);renderTotals();}
+ el('scoreFields').querySelectorAll('[data-honor]').forEach(x=>x.onchange=()=>{h.honors[+x.dataset.honor]=Number(x.value);h.saved=false;persist();renderStatusOnly()});
+ el('scoreFields').querySelectorAll('[data-oye]').forEach(x=>x.onchange=()=>{h.oyes[+x.dataset.oye]=x.value;h.saved=false;persist();renderStatusOnly()});
+ el('adv').onchange=()=>{h.adv=el('adv').value;h.saved=false;h.pairSaved=false;persist();renderStatusOnly()};
+ el('holeButtons').innerHTML=state.holes.map((x,i)=>`<button class="holebtn ${i===state.current?'active':''} ${x.saved?'done':''}" data-hole="${i}"><span>${i+1}</span>${x.saved?'<small>✓</small>':''}</button>`).join('');
+ el('holeButtons').querySelectorAll('[data-hole]').forEach(b=>b.onclick=()=>{state.current=+b.dataset.hole;persist();render()});
+ el('progress').textContent=state.holes.filter(x=>x.saved).length+' de 18 hoyos';
+ el('prevBtn').disabled=state.current===0;el('nextBtn').disabled=state.current===17;
+ el('holeResult').classList.toggle('hidden',!h.saved);if(h.saved)renderHoleResult(h.result);renderTotals();
+}
 function renderStatusOnly(){const h=state.holes[state.current];el('holeStatus').textContent=h.saved?'Capturado':'Pendiente';el('holeResult').classList.add('hidden');el('progress').textContent=state.holes.filter(x=>x.saved).length+' / 18 capturados'}
 function calculate(h){const n=state.count, m=Array(n).fill(0), honor=Array(n).fill(0), o=Array(n).fill(0);for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const d=Math.abs(Number(state.players[i].hcp)-Number(state.players[j].hcp));const high=Number(state.players[i].hcp)>Number(state.players[j].hcp)?i:j;const strokes=Math.floor(d/18)+(d%18>=Number(h.adv)?1:0);const a=Number(h.scores[i])-(high===i?strokes:0),b=Number(h.scores[j])-(high===j?strokes:0);if(a<b){m[i]++;m[j]--}else if(b<a){m[j]++;m[i]--}}
 const honors=h.honors.map(x=>Number(x||0));const sum=honors.reduce((a,b)=>a+b,0);for(let i=0;i<n;i++)honor[i]=honors[i]-(sum-honors[i]);for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=h.oyes[i],b=h.oyes[j];if(a!==''&&a!=null&&b!==''&&b!=null){if(Number(a)<Number(b)){o[i]++;o[j]--}else if(Number(b)<Number(a)){o[j]++;o[i]--}}}return {matches:m,honors:honor,oyes:o,total:m.map((x,i)=>x+honor[i]+o[i])}}
