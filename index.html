@@ -49,14 +49,21 @@
 <script>
 const KEY='cortaGolfPWA_v1';
 const blank=()=>({adv:'',par:'4',scores:[],honors:[],oyes:[],saved:false,result:null,pairSaved:false,pairResult:null});
-let state=load()||{count:4,pointValue:10,players:Array.from({length:6},()=>({name:'',hcp:''})),holes:Array.from({length:18},blank),current:0,configured:false};
+const loadedState=load();
+let state=loadedState&&typeof loadedState==='object'?loadedState:{};
+state.count=Number.isInteger(Number(state.count))&&Number(state.count)>=4&&Number(state.count)<=6?Number(state.count):4;
+state.pointValue=state.pointValue===undefined?10:Number(state.pointValue)||0;
+state.players=Array.from({length:6},(_,i)=>({name:'',hcp:'',...(Array.isArray(state.players)?(state.players[i]||{}):{})}));
+state.holes=Array.from({length:18},(_,i)=>({...blank(),...(Array.isArray(state.holes)?(state.holes[i]||{}):{})}));
+state.current=Math.max(0,Math.min(17,Number(state.current)||0));
+state.configured=!!state.configured;
 let draftCount=state.count, draftPlayers=state.players.map(p=>({...p}));
 let activeMode='individual';
 let activeScoreEditor=null;
-state.pair=state.pair||{values:['50','50','50'],base:[0,1],teams:[[0,1],[2,3],[4,5]]};
-state.pair.values=state.pair.values||['50','50','50'];
-state.pair.base=state.pair.base||[0,1];
-state.pair.teams=state.pair.teams||[[0,1],[2,3],[4,5]];
+state.pair=state.pair&&typeof state.pair==='object'?state.pair:{values:['50','50','50'],base:[0,1],teams:[[0,1],[2,3],[4,5]]};
+state.pair.values=Array.isArray(state.pair.values)?state.pair.values:['50','50','50'];
+state.pair.base=Array.isArray(state.pair.base)?state.pair.base:[0,1];
+state.pair.teams=Array.isArray(state.pair.teams)?state.pair.teams:[[0,1],[2,3],[4,5]];
 state.holes.forEach(h=>{if(h.pairSaved===undefined)h.pairSaved=false;if(h.pairResult===undefined)h.pairResult=null});
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
 function persist(){localStorage.setItem(KEY,JSON.stringify(state))}
@@ -191,6 +198,12 @@ function savePairHole(){const h=state.holes[state.current];h.scores=Array.from({
 
 document.querySelectorAll('[data-count]').forEach(b=>b.onclick=()=>{draftCount=Number(b.dataset.count);renderSetup()});el('startBtn').onclick=()=>{if(draftPlayers.slice(0,draftCount).some(p=>!p.name.trim()||p.hcp===''||Number(p.hcp)<0)){alert('Completa el nombre y hándicap de cada jugador.');return}state.count=draftCount;state.players=draftPlayers.map(p=>({...p}));state.pointValue=Number(el('pointValue').value||0);state.configured=true;invalidatePairResults();state.holes.forEach(h=>{if(h.saved){if(h.adv&&h.scores.slice(0,state.count).every(x=>x!==''&&Number(x)>0)){h.result=calculate(h)}else{h.saved=false;h.result=null}}});persist();render()};document.querySelectorAll('[data-par]').forEach(b=>b.onclick=()=>{const h=state.holes[state.current],oldPar=Number(h.par),newPar=Number(b.dataset.par);h.scores=Array.from({length:state.count},(_,i)=>{const v=h.scores[i];return v===undefined||v===''||Number(v)===oldPar?newPar:v});h.par=String(newPar);h.saved=false;h.pairSaved=false;persist();render()});el('prevBtn').onclick=()=>{state.current=Math.max(0,state.current-1);persist();render()};el('nextBtn').onclick=()=>{state.current=Math.min(17,state.current+1);persist();render()};el('calcBtn').onclick=()=>{const h=state.holes[state.current];h.scores=Array.from({length:state.count},(_,i)=>Number(h.scores[i]??h.par));h.adv=el('adv').value;if(!h.adv||Number(h.adv)<1||Number(h.adv)>18){alert('Captura la ventaja del campo entre 1 y 18.');return}if(state.players.slice(0,state.count).some((p,i)=>!h.scores[i]||Number(h.scores[i])<1)){alert('Captura el score de todos los jugadores.');return}const filled=h.oyes.map((v,i)=>v===''?null:Number(v)).filter(v=>v!==null);if(new Set(filled).size!==filled.length){alert('Cada lugar de O’yes debe ser único.');return}h.saved=true;h.result=calculate(h);activeScoreEditor=null;persist();render()};el('editSetup').onclick=()=>{draftCount=state.count;draftPlayers=state.players.map(p=>({...p}));renderSetup()};el('newRound').onclick=()=>{if(!confirm('¿Iniciar una ronda nueva? Se borrarán los resultados de los 18 hoyos de esta ronda.'))return;state.holes=Array.from({length:18},blank);state.current=0;persist();render()};
 el('individualTab').onclick=()=>{activeMode='individual';render()};el('pairsTab').onclick=()=>{activeMode='pairs';render()};el('resultsTab').onclick=()=>{activeMode='results';render()};document.querySelectorAll('[data-pair-par]').forEach(b=>b.onclick=()=>{const h=state.holes[state.current],oldPar=Number(h.par),newPar=Number(b.dataset.pairPar);h.scores=Array.from({length:state.count},(_,i)=>{const v=h.scores[i];return v===undefined||v===''||Number(v)===oldPar?newPar:v});h.par=String(newPar);h.pairSaved=false;h.saved=false;persist();renderPairs()});el('pairCalcBtn').onclick=savePairHole;el('pairEditPlayers').onclick=()=>{draftCount=state.count;draftPlayers=state.players.map(p=>({...p}));renderSetup()};el('pairNewRound').onclick=()=>{if(!confirm('¿Iniciar una ronda nueva? Se borrarán los resultados de los 18 hoyos.'))return;state.holes=Array.from({length:18},blank);state.current=0;persist();renderPairs()};
-if(state.configured){draftCount=state.count;draftPlayers=state.players.map(p=>({...p}));render()}else renderSetup();
+try{
+ if(state.configured){draftCount=state.count;draftPlayers=state.players.map(p=>({...p}));render()}else renderSetup();
+}catch(startupError){
+ console.error('CORTA startup:',startupError);
+ el('setup').classList.remove('hidden');el('game').classList.add('hidden');
+ el('playerFields').innerHTML='<div class="notice">Se recuperó la configuración de la ronda. Recarga la página para volver a mostrar los jugadores.</div>';
+}
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
