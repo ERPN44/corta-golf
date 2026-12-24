@@ -65,7 +65,7 @@ body{background:#eef2ee!important}.wrap{max-width:680px!important;padding:12px 1
 @media(max-width:390px){.beta-player{padding:11px 9px}.beta-step{width:40px;height:43px}.beta-extras label{font-size:9px;padding:6px}.beta-score{font-size:23px}}
 </style></head>
 <body><main class="wrap">
-<header class="top"><small>TARJETA DE APUESTAS</small><h1>⛳ CORTA</h1><p>Captura hoyo por hoyo · resultados y liquidación</p><span class="app-version">BETA 2.1.0</span></header>
+<header class="top"><small>TARJETA DE APUESTAS</small><h1>⛳ CORTA</h1><p>Captura hoyo por hoyo · resultados y liquidación</p><span class="app-version">BETA 2.1.1</span></header>
 <section id="setup" class="card"><h2>Configuración de la ronda</h2><div class="field"><label>NÚMERO DE JUGADORES</label><div class="seg" id="countChoices"><button data-count="4" class="active">4 jugadores</button><button data-count="5">5 jugadores</button><button data-count="6">6 jugadores</button></div></div><div class="field"><label>VALOR DE CADA PUNTO ($)</label><input id="pointValue" type="number" min="0" step="any" value="10"></div><div class="field"><label>JUGADORES Y HÁNDICAPS</label><div class="players player-head"><span>NOMBRE</span><span>HÁNDICAP</span></div><div id="playerFields"></div></div><button id="startBtn" class="btn">Guardar jugadores y abrir tarjeta</button><p class="muted">Puedes volver a editar jugadores y hándicaps durante la ronda. Los datos se guardan en este dispositivo.</p></section>
 <section id="game" class="hidden">
 <div class="card"><div class="mode-tabs"><button id="individualTab" class="active">Individual</button><button id="pairsTab">Parejas</button><button id="resultsTab">Tarjetas</button></div></div>
@@ -152,8 +152,24 @@ function renderIndividual(){
  el('holeResult').classList.toggle('hidden',!h.saved);if(h.saved)renderHoleResult(h.result);renderTotals();
 }
 function renderStatusOnly(){const h=state.holes[state.current];el('holeStatus').textContent=h.saved?'Capturado':'Pendiente';el('holeResult').classList.add('hidden');el('progress').textContent=state.holes.filter(x=>x.saved).length+' / 18 capturados'}
-function calculate(h){const n=state.count, m=Array(n).fill(0), honor=Array(n).fill(0), o=Array(n).fill(0);for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const d=Math.abs(Number(state.players[i].hcp)-Number(state.players[j].hcp));const high=Number(state.players[i].hcp)>Number(state.players[j].hcp)?i:j;const strokes=Math.floor(d/18)+(d%18>=Number(h.adv)?1:0);const a=Number(h.scores[i])-(high===i?strokes:0),b=Number(h.scores[j])-(high===j?strokes:0);if(a<b){m[i]++;m[j]--}else if(b<a){m[j]++;m[i]--}}
-const honors=h.honors.map(x=>Number(x||0));const sum=honors.reduce((a,b)=>a+b,0);for(let i=0;i<n;i++)honor[i]=honors[i]-(sum-honors[i]);for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=h.oyes[i],b=h.oyes[j];if(a!==''&&a!=null&&b!==''&&b!=null){if(Number(a)<Number(b)){o[i]++;o[j]--}else if(Number(b)<Number(a)){o[j]++;o[i]--}}}return {matches:m,honors:honor,oyes:o,total:m.map((x,i)=>x+honor[i]+o[i])}}
+function calculate(h){
+ const n=state.count,m=Array(n).fill(0),honor=Array(n).fill(0),o=Array(n).fill(0);
+ for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+  const hi=Number(state.players[i].hcp)||0,hj=Number(state.players[j].hcp)||0,d=Math.abs(hi-hj),high=hi>hj?i:j;
+  const adv=Number(h.adv)||18,strokes=Math.floor(d/18)+(d%18>=adv?1:0);
+  const si=Number(h.scores[i])-(high===i?strokes:0),sj=Number(h.scores[j])-(high===j?strokes:0);
+  if(si<sj){m[i]++;m[j]--}else if(sj<si){m[j]++;m[i]--}
+ }
+ const honors=Array.from({length:n},(_,i)=>{const v=Number(h.honors?.[i]??0);return Number.isFinite(v)?v:0});
+ const sum=honors.reduce((a,b)=>a+b,0);
+ for(let i=0;i<n;i++)honor[i]=honors[i]-(sum-honors[i]);
+ for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+  const a=h.oyes?.[i],b=h.oyes?.[j];
+  if(a!==''&&a!=null&&b!==''&&b!=null){if(Number(a)<Number(b)){o[i]++;o[j]--}else if(Number(b)<Number(a)){o[j]++;o[i]--}}
+ }
+ const total=m.map((x,i)=>x+honor[i]+o[i]);
+ return {matches:m,honors:honor,oyes:o,total};
+}
 
 function scorecardCell(value,cls=''){return value===null||value===undefined?'—':cls==='best'?'<span>'+value+'</span>':String(value)}
 function renderOneScorecard(targetId,isNet){
