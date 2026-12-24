@@ -100,8 +100,12 @@ function renderOneScorecard(targetId,isNet){
   const sum=(from,to)=>{const part=vals.slice(from,to).filter(v=>v!==null);return part.length?part.reduce((a,b)=>a+b,0):null};
   return {vals,first:sum(0,9),second:sum(9,18),firstCount:vals.slice(0,9).filter(v=>v!==null).length,secondCount:vals.slice(9,18).filter(v=>v!==null).length};
  });
- const bestFirst=roundStats.every(x=>x.firstCount===9)?Math.min(...roundStats.map(x=>x.first)):null;
- const bestSecond=roundStats.every(x=>x.secondCount===9)?Math.min(...roundStats.map(x=>x.second)):null;
+ const completeFirst=roundStats.filter(x=>x.firstCount===9);
+ const completeSecond=roundStats.filter(x=>x.secondCount===9);
+ const bestFirst=completeFirst.length?Math.min(...completeFirst.map(x=>x.first)):null;
+ const bestSecond=completeSecond.length?Math.min(...completeSecond.map(x=>x.second)):null;
+ const completeTotal=roundStats.filter(x=>x.firstCount===9&&x.secondCount===9);
+ const bestTotal=completeTotal.length?Math.min(...completeTotal.map(x=>x.first+x.second)):null;
  const pars=holes.map((h,k)=>captured[k]?Number(h.par||4):null);
  const sumPar=(from,to)=>{const part=pars.slice(from,to).filter(v=>v!==null);return part.length?part.reduce((a,b)=>a+b,0):null};
  let html='<div class="scorecard-scroll"><table class="scorecard-table"><thead><tr><th class="player-col" rowspan="2">Jugador</th><th class="hcp-col" rowspan="2">HCP</th><th class="group-head" colspan="10">1.ª vuelta · Hoyos 1–9</th><th class="group-head" colspan="10">2.ª vuelta · Hoyos 10–18</th><th rowspan="2">Total</th></tr><tr>';
@@ -117,9 +121,10 @@ function renderOneScorecard(targetId,isNet){
   for(let k=9;k<18;k++)html+='<td>'+scorecardCell(r.vals[k])+'</td>';
   html+='<td class="round-total '+(secondBest?'best-score':'')+'">'+scorecardCell(r.second,secondBest?'best':'')+'</td>';
   const full=r.firstCount===9&&r.secondCount===9? r.first+r.second:null;
-  html+='<td class="grand-total">'+scorecardCell(full)+'</td></tr>';
+  const totalBest=bestTotal!==null&&full===bestTotal;
+  html+='<td class="grand-total '+(totalBest?'best-score':'')+'">'+scorecardCell(full,totalBest?'best':'')+'</td></tr>';
  });
- html+='</tbody></table></div><p class="scorecard-legend">El círculo señala el menor subtotal de la vuelta entre los jugadores. Si hay empate, se marcan todos los mejores scores.</p>';
+ html+='</tbody></table></div><p class="scorecard-legend">El círculo señala el menor total de la primera vuelta, segunda vuelta y los 18 hoyos. Los empates también se marcan; los subtotales completos se comparan aunque falte capturar a otro jugador.</p>';
  el(targetId).innerHTML=html;
 }
 function renderScorecards(){
