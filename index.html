@@ -10,7 +10,7 @@
 @media(max-width:390px){.score-row{grid-template-columns:minmax(0,1fr) .7fr .7fr .8fr;gap:5px}.score-row strong{font-size:12px}.score-row input,.score-row select{font-size:14px;padding:9px 3px}.holebar{gap:5px}.holebtn{padding:9px 0}}
 </style></head>
 <body><main class="wrap">
-<header class="top"><small>TARJETA DE APUESTAS</small><h1>⛳ CORTA</h1><p>Captura hoyo por hoyo · resultados y liquidación</p><span class="app-version">VERSIÓN 1.5.3</span></header>
+<header class="top"><small>TARJETA DE APUESTAS</small><h1>⛳ CORTA</h1><p>Captura hoyo por hoyo · resultados y liquidación</p><span class="app-version">VERSIÓN 1.5.4</span></header>
 <section id="setup" class="card"><h2>Configuración de la ronda</h2><div class="field"><label>NÚMERO DE JUGADORES</label><div class="seg" id="countChoices"><button data-count="4" class="active">4 jugadores</button><button data-count="5">5 jugadores</button><button data-count="6">6 jugadores</button></div></div><div class="field"><label>VALOR DE CADA PUNTO ($)</label><input id="pointValue" type="number" min="0" step="any" value="10"></div><div class="field"><label>JUGADORES Y HÁNDICAPS</label><div class="players player-head"><span>NOMBRE</span><span>HÁNDICAP</span></div><div id="playerFields"></div></div><button id="startBtn" class="btn">Guardar jugadores y abrir tarjeta</button><p class="muted">Puedes volver a editar jugadores y hándicaps durante la ronda. Los datos se guardan en este dispositivo.</p></section>
 <section id="game" class="hidden">
 <div class="card"><div class="mode-tabs"><button id="individualTab" class="active">Individual</button><button id="pairsTab">Parejas</button><button id="resultsTab">Tarjetas</button></div></div>
@@ -130,23 +130,28 @@ function renderOneScorecard(targetId,isNet){
 function exportScorecard(targetId,fileName){
  const root=el(targetId),table=root&&root.querySelector('.scorecard-table');
  if(!table){alert('No hay una tarjeta disponible para exportar.');return}
- const rows=Array.from(table.rows),scale=2,pad=28,rowHeights=rows.map(r=>Math.max(34,r.getBoundingClientRect().height)),colWidths=Array.from(rows[0].cells).map(c=>Math.max(38,c.getBoundingClientRect().width));
- const totalW=colWidths.reduce((a,b)=>a+b,0),totalH=rowHeights.reduce((a,b)=>a+b,0);
- const canvas=document.createElement('canvas');canvas.width=Math.ceil((totalW+pad*2)*scale);canvas.height=Math.ceil((totalH+pad*2+42)*scale);
- const ctx=canvas.getContext('2d');ctx.scale(scale,scale);ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width/scale,canvas.height/scale);
- ctx.fillStyle='#174b37';ctx.font='bold 20px Arial';ctx.textAlign='left';ctx.fillText(fileName.replace('CORTA-','CORTA · '),pad,pad+17);
- let y=pad+42;
- rows.forEach((row,ri)=>{let x=pad;let ci=0;Array.from(row.cells).forEach(cell=>{
-  const cs=getComputedStyle(cell),w=colWidths[ci++]||cell.getBoundingClientRect().width,h=rowHeights[ri];
-  ctx.fillStyle=cs.backgroundColor&&cs.backgroundColor!=='rgba(0, 0, 0, 0)'?cs.backgroundColor:(ri===0?'#174b37':'#ffffff');ctx.fillRect(x,y,w,h);
-  ctx.strokeStyle='#cbd5ce';ctx.lineWidth=.7;ctx.strokeRect(x,y,w,h);
-  const span=cell.querySelector('.best-score span'),raw=(cell.innerText||'').trim();
-  ctx.fillStyle=cs.color||'#1d2922';ctx.font=(cs.fontWeight==='700'||cs.fontWeight==='800'||cs.fontWeight==='900'||cs.fontWeight==='bold'?'bold ':'')+'12px Arial';ctx.textAlign=cell.classList.contains('player-col')?'left':'center';ctx.textBaseline='middle';
-  const tx=ctx.textAlign==='left'?x+7:x+w/2;ctx.fillText(raw,tx,y+h/2,Math.max(10,w-10));
-  if(span){ctx.beginPath();ctx.strokeStyle='#16804b';ctx.lineWidth=2;ctx.arc(x+w/2,y+h/2,Math.min(15,h/2-4),0,Math.PI*2);ctx.stroke()}
-  x+=w;
- });y+=rowHeights[ri]});
- canvas.toBlob(blob=>{if(!blob){alert('No se pudo generar la imagen.');return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=fileName+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)},'image/png');
+ const rows=Array.from(table.rows),cols=23,pad=20,scale=2;
+ const widths=[92,36,...Array(9).fill(34),44,...Array(9).fill(34),44,48];
+ const heights=rows.map((r,i)=>i===0?30:i===1?25:29);
+ const totalW=widths.reduce((a,b)=>a+b,0),totalH=heights.reduce((a,b)=>a+b,0),titleH=34;
+ const canvas=document.createElement('canvas');canvas.width=Math.ceil((totalW+pad*2)*scale);canvas.height=Math.ceil((totalH+titleH+pad*2)*scale);
+ const ctx=canvas.getContext('2d');ctx.scale(scale,scale);ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width/scale,canvas.height/scale);
+ ctx.fillStyle='#174b37';ctx.font='bold 17px Arial';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(fileName.replace('CORTA-','CORTA · '),pad,pad+titleH/2);
+ const occupied=Array.from({length:rows.length},()=>Array(cols).fill(false));let y=pad+titleH;
+ rows.forEach((row,ri)=>{let x=pad,col=0;const h=heights[ri];
+  Array.from(row.cells).forEach(cell=>{while(col<cols&&occupied[ri][col])col++;if(col>=cols)return;
+   const cs=getComputedStyle(cell),csn=Number(cell.colSpan)||1,rsn=Number(cell.rowSpan)||1;let w=0;for(let j=0;j<csn&&col+j<cols;j++)w+=widths[col+j];
+   for(let rr=ri;rr<Math.min(rows.length,ri+rsn);rr++)for(let cc=col;cc<Math.min(cols,col+csn);cc++)occupied[rr][cc]=true;
+   ctx.fillStyle=cs.backgroundColor&&cs.backgroundColor!=='rgba(0, 0, 0, 0)'?cs.backgroundColor:(ri===0?'#174b37':'#fff');ctx.fillRect(x,y,w,h);
+   ctx.strokeStyle='#cbd5ce';ctx.lineWidth=.65;ctx.strokeRect(x,y,w,h);
+   const raw=(cell.innerText||'').trim(),isHead=cell.tagName==='TH',isBest=!!cell.querySelector('.best-score span');
+   ctx.fillStyle=isHead?'#fff':(cs.color||'#1d2922');ctx.font=(isHead||cell.querySelector('b')?'bold ':'')+(isHead?'9px':'10px')+' Arial';ctx.textAlign=cell.classList.contains('player-col')?'left':'center';ctx.textBaseline='middle';
+   const tx=ctx.textAlign==='left'?x+5:x+w/2;ctx.fillText(raw,tx,y+h/2,Math.max(8,w-6));
+   if(isBest){ctx.beginPath();ctx.strokeStyle='#16804b';ctx.lineWidth=1.8;ctx.arc(x+w/2,y+h/2,Math.min(12,h/2-3),0,Math.PI*2);ctx.stroke()}
+   x+=w;col+=csn;
+  });y+=h;
+ });
+ canvas.toBlob(blob=>{if(!blob){alert('No se pudo generar la imagen.');return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=fileName+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)},'image/png');
 }
 function renderScorecards(){
  const count=state.holes.filter(h=>h.saved||h.pairSaved).length;
