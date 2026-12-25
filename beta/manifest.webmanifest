@@ -8,6 +8,7 @@
   "background_color": "#06170f",
   "theme_color": "#10251f",
   "icons": [
+    {"src":"icon-apple.png","sizes":"180x180","type":"image/png","purpose":"any"},
     {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
   ]
 }
