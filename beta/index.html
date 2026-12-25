@@ -65,7 +65,7 @@ body{background:#eef2ee!important}.wrap{max-width:680px!important;padding:12px 1
 @media(max-width:390px){.beta-player{padding:11px 9px}.beta-step{width:40px;height:43px}.beta-extras label{font-size:9px;padding:6px}.beta-score{font-size:23px}}
 </style></head>
 <body><main class="wrap">
-<header class="top"><small>TARJETA DE APUESTAS</small><h1>⛳ CORTA</h1><p>Captura hoyo por hoyo · resultados y liquidación</p><span class="app-version">BETA 2.2.0</span></header>
+<header class="top"><small>TARJETA DE APUESTAS</small><h1>⛳ CORTA</h1><p>Captura hoyo por hoyo · resultados y liquidación</p><span class="app-version">BETA 2.2.1</span></header>
 <section id="setup" class="card"><h2>Configuración de la ronda</h2><div class="field"><label>NÚMERO DE JUGADORES</label><div class="seg" id="countChoices"><button data-count="4" class="active">4 jugadores</button><button data-count="5">5 jugadores</button><button data-count="6">6 jugadores</button></div></div><div class="field"><label>VALOR DE CADA PUNTO ($)</label><input id="pointValue" type="number" min="0" step="any" value="10"></div><div class="field"><label>JUGADORES Y HÁNDICAPS</label><div class="players player-head"><span>NOMBRE</span><span>HÁNDICAP</span></div><div id="playerFields"></div></div><div class="field beta-course"><label>EDITAR CAMPO · VENTAJAS DE HOYOS</label><div class="seg" id="advModeChoices"><button type="button" data-adv-mode="manual">Manual</button><button type="button" data-adv-mode="campestre">Campestre Torreón</button></div><p id="advModeHelp" class="muted">Modo manual: captura la ventaja de cada hoyo.</p></div><button id="startBtn" class="btn">Guardar jugadores y campo</button><p class="muted">Puedes volver a editar jugadores y hándicaps durante la ronda. Los datos se guardan en este dispositivo.</p></section>
 <section id="game" class="hidden">
 <div class="card"><div class="mode-tabs"><button id="individualTab" class="active">Individual</button><button id="pairsTab">Parejas</button><button id="resultsTab">Tarjetas</button></div></div>
@@ -134,8 +134,17 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 function setAdvantageMode(mode){
  state.advMode=mode==='campestre'?'campestre':'manual';
  if(state.advMode==='campestre'){
-  const values=[13,9,7,15,3,1,17,11,5,8,12,16,2,4,18,6,14,10];
-  state.holes.forEach((h,i)=>{h.adv=String(values[i]);h.saved=false;h.result=null;h.pairSaved=false;h.pairResult=null});
+  const advantages=[13,9,7,15,3,1,17,11,5,8,12,16,2,4,18,6,14,10];
+  const pars=[4,5,4,3,4,5,3,4,4,4,4,3,5,4,3,5,3,4];
+  state.holes.forEach((h,i)=>{
+   const oldPar=Number(h.par||4),newPar=pars[i];
+   h.adv=String(advantages[i]);
+   h.scores=Array.from({length:state.count},(_,j)=>{
+    const score=h.scores?.[j];
+    return score===undefined||score===null||score===''||Number(score)===oldPar?newPar:score;
+   });
+   h.par=String(newPar);h.saved=false;h.result=null;h.pairSaved=false;h.pairResult=null;
+  });
  }
  persist();renderSetup();
 }
@@ -211,7 +220,7 @@ function renderOneScorecard(targetId,isNet){
  const bestSecond=completeSecond.length?Math.min(...completeSecond.map(x=>x.second)):null;
  const completeTotal=roundStats.filter(x=>x.first!==null&&x.second!==null);
  const bestTotal=completeTotal.length?Math.min(...completeTotal.map(x=>x.first+x.second)):null;
- const pars=holes.map((h,k)=>captured[k]?Number(h.par||4):null);
+ const pars=holes.map(h=>Number(h.par||4));
  const sumPar=(from,to)=>{const part=pars.slice(from,to).filter(v=>v!==null);return part.length?part.reduce((a,b)=>a+b,0):null};
  let html='<div class="scorecard-scroll"><table class="scorecard-table"><thead><tr><th class="player-col" rowspan="2">Jugador · HCP</th><th class="group-head" colspan="10">1.ª vuelta · Hoyos 1–9</th><th class="group-head" colspan="10">2.ª vuelta · Hoyos 10–18</th><th rowspan="2">Total</th></tr><tr>';
  for(let i=1;i<=9;i++)html+='<th>'+i+'</th>';html+='<th>1.ª</th>';for(let i=10;i<=18;i++)html+='<th>'+i+'</th>';html+='<th>2.ª</th></tr></thead><tbody>';
