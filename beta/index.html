@@ -159,7 +159,7 @@ body{background:#eef2ee!important}.wrap{max-width:680px!important;padding:12px 1
 </style>
 </head>
 <body><main class="wrap">
-<header class="top"><div class="golf-emblem" aria-hidden="true"><svg viewBox="0 0 180 82" role="presentation"><path d="M8 70 C34 49 53 47 90 55 C126 63 146 48 172 30" fill="none" stroke="#8fae8f" stroke-width="1.2" opacity=".42"/><path d="M17 75 C43 55 61 55 91 61 C123 68 145 55 165 42" fill="none" stroke="#c7a45a" stroke-width="1" opacity=".55"/><path d="M53 73 C66 62 79 60 94 63 C108 66 119 61 130 55" fill="none" stroke="#b7cdb8" stroke-width="2" opacity=".55"/><ellipse cx="92" cy="68" rx="24" ry="5.5" fill="#8fb69a" opacity=".2"/><ellipse cx="92" cy="68" rx="12" ry="2.5" fill="#06170f" opacity=".75"/><path d="M92 66 L92 13" stroke="#d8c18b" stroke-width="1.7" stroke-linecap="round"/><path d="M93 14 L119 22 L93 30 Z" fill="#c7a45a"/><circle cx="92" cy="66" r="2.2" fill="#e7d6a9"/></svg></div><h1>CORTA GOLF</h1><span class="app-version" aria-label="Versión Beta 2.7.7">BETA 2.8.13</span></header>
+<header class="top"><div class="golf-emblem" aria-hidden="true"><svg viewBox="0 0 180 82" role="presentation"><path d="M8 70 C34 49 53 47 90 55 C126 63 146 48 172 30" fill="none" stroke="#8fae8f" stroke-width="1.2" opacity=".42"/><path d="M17 75 C43 55 61 55 91 61 C123 68 145 55 165 42" fill="none" stroke="#c7a45a" stroke-width="1" opacity=".55"/><path d="M53 73 C66 62 79 60 94 63 C108 66 119 61 130 55" fill="none" stroke="#b7cdb8" stroke-width="2" opacity=".55"/><ellipse cx="92" cy="68" rx="24" ry="5.5" fill="#8fb69a" opacity=".2"/><ellipse cx="92" cy="68" rx="12" ry="2.5" fill="#06170f" opacity=".75"/><path d="M92 66 L92 13" stroke="#d8c18b" stroke-width="1.7" stroke-linecap="round"/><path d="M93 14 L119 22 L93 30 Z" fill="#c7a45a"/><circle cx="92" cy="66" r="2.2" fill="#e7d6a9"/></svg></div><h1>CORTA GOLF</h1><span class="app-version" aria-label="Versión Beta 2.7.7">BETA 2.8.14</span></header>
 <section id="setup" class="card"><h2>Configuración de la ronda</h2><div class="field"><label>NÚMERO DE JUGADORES</label><div class="seg" id="countChoices"><button data-count="4" class="active">4 jugadores</button><button data-count="5">5 jugadores</button><button data-count="6">6 jugadores</button></div></div><div class="field"><label>VALOR DE LA RAYA ($)</label><select id="pointValue" aria-label="Valor de la raya"></select></div><div class="field"><label>JUGADORES Y HÁNDICAPS</label><div class="players player-head"><span>NOMBRE</span><span>HÁNDICAP</span></div><div id="playerFields"></div><div class="catalog-tools"><div class="catalog-heading"><strong>Administrar datos guardados</strong><span>Editar o eliminar opciones de tus desplegables</span></div><div class="catalog-buttons"><button type="button" id="manageNamesBtn" class="btn secondary">♙ Jugadores guardados</button><button type="button" id="manageAmountsBtn" class="btn secondary">＄ Montos guardados</button></div><div id="catalogManager" class="catalog-manager hidden"></div></div></div><div class="field beta-course"><label>EDITAR CAMPO · VENTAJAS DE HOYOS</label><div class="seg" id="advModeChoices"><button type="button" data-adv-mode="manual">Manual</button><button type="button" data-adv-mode="campestre">Campestre Torreón</button></div><p id="advModeHelp" class="muted">Modo manual: captura la ventaja de cada hoyo.</p></div><button id="startBtn" class="btn">Guardar jugadores y campo</button><p class="muted">Puedes volver a editar jugadores y hándicaps durante la ronda. Los datos se guardan en este dispositivo.</p></section>
 <section id="game" class="hidden">
 <div class="quick-actions"><button id="editSetup" class="quick-action edit-action" type="button"><span class="quick-icon" aria-hidden="true">♙</span><span class="quick-copy"><strong>Editar jugadores</strong><small>Jugadores y campo</small></span><span class="quick-chevron" aria-hidden="true">›</span></button><button id="newRound" class="quick-action reset-action" type="button"><span class="quick-icon" aria-hidden="true">↻</span><span class="quick-copy"><strong>Reiniciar ronda</strong><small>Nueva ronda de 18 hoyos</small></span><span class="quick-chevron" aria-hidden="true">›</span></button></div>
@@ -427,57 +427,67 @@ function exportScorecard(targetId,fileName){
  canvas.toBlob(blob=>{if(!blob){alert('No se pudo generar la imagen.');return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=fileName+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)},'image/png');
 }
 function closeScorecardExport(){
- const modal=el('scorecardExportModal');
- if(modal)modal.remove();
+ const modal=el('scorecardExportModal');if(modal)modal.remove();
  document.body.classList.remove('scorecard-export-open');
 }
-function exportScorecardsPDF(){
- renderScorecards();
- const net=el('netScorecard').querySelector('.scorecard-table');
- const gross=el('grossScorecard').querySelector('.scorecard-table');
- if(!net||!gross){alert('No hay tarjetas disponibles para exportar.');return}
- closeScorecardExport();
- const cleanTable=table=>{
-  const copy=table.cloneNode(true);
-  copy.querySelectorAll('.player-hcp small').forEach(x=>x.remove());
-  copy.querySelectorAll('.player-hcp').forEach(x=>x.classList.remove('player-hcp'));
-  const first=copy.querySelector('thead .player-col');
-  if(first)first.textContent='Jugador';
-  copy.querySelectorAll('th,td').forEach(cell=>{
-   cell.style.position='static';cell.style.left='auto';cell.style.zIndex='auto';cell.style.transform='none';
-   cell.style.whiteSpace=cell.classList.contains('player-col')?'normal':'nowrap';
-   cell.style.overflowWrap=cell.classList.contains('player-col')?'anywhere':'normal';
+function makeScorecardPDF(items){
+ const W=842,H=595,M=28,playerW=100,holeW=29,totalW=38;
+ const widths=[playerW,...Array(9).fill(holeW),totalW,...Array(9).fill(holeW),totalW,totalW];
+ const enc=new TextEncoder(),parts=[],offsets=[0];let pdf='%PDF-1.4\n% CORTA GOLF\n';
+ const add=v=>{offsets.push(pdf.length);pdf+=(offsets.length-1)+' 0 obj\n'+v+'\nendobj\n';};
+ const font1=1,font2=2,pagesId=3;
+ add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+ add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
+ add('');
+ const pageIds=[];
+ const safe=v=>String(v??'').replace(/[áàäâ]/gi,'a').replace(/[éèëê]/gi,'e').replace(/[íìïî]/gi,'i').replace(/[óòöô]/gi,'o').replace(/[úùüû]/gi,'u').replace(/ñ/gi,'n').replace(/[ª]/g,'a').replace(/[·]/g,'-').replace(/[—–]/g,'-').replace(/[’‘]/g,"'").replace(/[^\x20-\x7E]/g,'').replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+ items.forEach(item=>{
+  const rows=Array.from(item.table.rows),rh=34,top=H-M-44,available=top-M-8,rowH=Math.min(rh,available/rows.length);
+  const c=[];const text=(v,x,y,size,bold,color,left)=>{const str=safe(v),approx=str.length*size*(bold?.55:.5);c.push((color||'0.12 0.17 0.14')+' rg BT /'+(bold?'F2':'F1')+' '+size+' Tf '+(left?x+4:x-approx/2).toFixed(2)+' '+y.toFixed(2)+' Td ('+str+') Tj ET');};
+  text(item.title,M,H-M-15,16,true,'0.09 0.29 0.21',true);
+  let y=top;
+  rows.forEach((row,ri)=>{
+   let x=M,col=0;
+   Array.from(row.cells).forEach(cell=>{
+    if(col>=widths.length)return;
+    const span=Math.max(1,Number(cell.colSpan)||1),w=widths.slice(col,col+span).reduce((a,b)=>a+b,0),bottom=y-rowH;
+    const head=cell.tagName==='TH',player=cell.classList.contains('player-col'),round=cell.classList.contains('round-total'),grand=cell.classList.contains('grand-total');
+    const fill=head?(cell.classList.contains('group-head')?'0.14 0.36 0.26':'0.09 0.29 0.21'):grand?'0.83 0.93 0.85':round?'0.90 0.95 0.91':row.classList.contains('par-row')?'0.95 0.96 0.94':row.classList.contains('adv-row')?'0.92 0.95 0.97':'1 1 1';
+    c.push(fill+' rg 0.78 0.82 0.79 RG 0.55 w '+x+' '+bottom+' '+w+' '+rowH+' re B');
+    let raw=(cell.innerText||'').trim().replace(/\s+/g,' ');
+    if(player&&cell.classList.contains('player-hcp')){
+     const m=raw.match(/^(.*?)\s+(HCP.*)$/);text(m?m[1]:raw,x,bottom+rowH*.58,8,true,'0.12 0.20 0.15',true);if(m)text(m[2],x,bottom+rowH*.27,6,false,'0.32 0.42 0.36',true);
+    }else text(raw,x+w/2,bottom+rowH*.38,head?7.5:8,head||round||grand,'0.12 0.17 0.14',player);
+    if(cell.classList.contains('best-score')){
+     const cx=x+w/2,cy=bottom+rowH*.43,r=10,k=r*.5523;
+     c.push('0.09 0.50 0.29 RG 1.8 w '+(cx+r)+' '+cy+' m '+(cx+r)+' '+(cy+k)+' '+(cx+k)+' '+(cy+r)+' '+cx+' '+(cy+r)+' c '+(cx-k)+' '+(cy+r)+' '+(cx-r)+' '+(cy+k)+' '+(cx-r)+' '+cy+' c '+(cx-r)+' '+(cy-k)+' '+(cx-k)+' '+(cy-r)+' '+cx+' '+(cy-r)+' c '+(cx+k)+' '+(cy-r)+' '+(cx+r)+' '+(cy-k)+' '+(cx+r)+' '+cy+' c S');
+    }
+    x+=w;col+=span;
+   });
+   y-=rowH;
   });
-  return copy;
- };
- const modal=document.createElement('div');
- modal.id='scorecardExportModal';
- modal.innerHTML='<style>'+
- '#scorecardExportModal{position:fixed;inset:0;z-index:9999;background:#eef2ee;overflow:auto;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 18px);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#17251d}'+
- '#scorecardExportModal .export-toolbar{position:sticky;top:0;z-index:2;display:flex;gap:8px;background:#eef2ee;padding:4px 0 12px}'+
- '#scorecardExportModal button{border:0;border-radius:11px;padding:12px 14px;font-size:14px;font-weight:800;background:#174b37;color:white;flex:1}'+
- '#scorecardExportModal button.close{background:#fff;color:#174b37;border:1px solid #d9e4dc;flex:0 0 auto}'+
- '#scorecardExportModal .export-page{background:#fff;border:1px solid #dce4dd;border-radius:14px;padding:14px;margin:0 auto 14px;max-width:1100px;overflow-x:auto}'+
- '#scorecardExportModal .scorecard-table th.player-col,#scorecardExportModal .scorecard-table td.player-col{position:static!important;left:auto!important;z-index:auto!important;transform:none!important}'+
- '#scorecardExportModal h2{font-size:17px;color:#174b37;margin:0 0 12px}'+
- '#scorecardExportModal .scorecard-table{border-collapse:collapse;width:100%;min-width:760px;table-layout:fixed;font-variant-numeric:tabular-nums;position:static!important}'+
- '#scorecardExportModal .scorecard-table th,#scorecardExportModal .scorecard-table td{border:1px solid #cbd5ce;text-align:center;padding:6px 2px;font-size:10px;line-height:1.2;white-space:nowrap;overflow-wrap:normal}'+
- '#scorecardExportModal .scorecard-table th{background:#174b37;color:#fff}#scorecardExportModal .scorecard-table th.group-head{background:#245c42}'+
- '#scorecardExportModal .scorecard-table .player-col{width:105px;min-width:105px;max-width:105px;text-align:left;white-space:normal;overflow-wrap:anywhere;background:#f4f7f4}'+
- '#scorecardExportModal .scorecard-table th.player-col{background:#174b37;color:#fff}'+
- '#scorecardExportModal .scorecard-table .round-total{background:#e6f1ea;font-weight:800}#scorecardExportModal .scorecard-table .grand-total{background:#d3edda;font-weight:900}'+
- '#scorecardExportModal .scorecard-table tr.par-row td{background:#f1f5f1;color:#68766d;font-weight:800}'+
- '#scorecardExportModal .scorecard-table td.best-score span{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border:2px solid #16804b;border-radius:50%;font-weight:900;color:#174b37}'+
- '#scorecardExportModal .legend{font-size:10px;color:#526b5d;margin:9px 0 0}'+
- '@media print{@page{size:landscape;margin:8mm}body.scorecard-export-open>*:not(#scorecardExportModal){display:none!important}#scorecardExportModal{position:static;inset:auto;overflow:visible;padding:0;background:#fff}#scorecardExportModal .export-toolbar{display:none!important}#scorecardExportModal .export-page{display:block;max-width:none;overflow:visible;border:0;border-radius:0;padding:0;margin:0;break-after:page;page-break-after:always}#scorecardExportModal .export-page:last-child{break-after:auto;page-break-after:auto}#scorecardExportModal .scorecard-table{min-width:0;width:100%;table-layout:fixed}#scorecardExportModal .scorecard-table th,#scorecardExportModal .scorecard-table td{font-size:9px;padding:5px 1px}#scorecardExportModal .scorecard-table .player-col{width:28mm;min-width:28mm;max-width:28mm}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}'+
- '</style><div class="export-toolbar"><button class="close" type="button" onclick="closeScorecardExport()">← Regresar a captura</button><button type="button" onclick="window.print()">↓ Guardar como PDF</button></div>'+
- '<section class="export-page"><h2>CORTA GOLF · TARJETA NETA</h2><div class="export-table-net"></div><p class="legend">Tarjeta neta · El círculo señala el menor total de cada vuelta y de los 18 hoyos.</p></section>'+
- '<section class="export-page"><h2>CORTA GOLF · TARJETA GROSS</h2><div class="export-table-gross"></div><p class="legend">Tarjeta gross · El círculo señala el menor total de cada vuelta y de los 18 hoyos.</p></section>';
- modal.querySelector('.export-table-net').appendChild(cleanTable(net));
- modal.querySelector('.export-table-gross').appendChild(cleanTable(gross));
- document.body.appendChild(modal);
- document.body.classList.add('scorecard-export-open');
- modal.scrollTop=0;
+  const stream=c.join('\n'),sid=offsets.length;
+  add('<< /Length '+enc.encode(stream).length+' >>\nstream\n'+stream+'\nendstream');
+  const pid=offsets.length;
+  add('<< /Type /Page /Parent '+pagesId+' 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F1 '+font1+' 0 R /F2 '+font2+' 0 R >> >> /Contents '+sid+' 0 R >>');
+  pageIds.push(pid);
+ });
+ const kids=pageIds.map(x=>x+' 0 R').join(' ');
+ pdf=pdf.replace('3 0 obj\n\nendobj\n','3 0 obj\n<< /Type /Pages /Kids ['+kids+'] /Count '+pageIds.length+' >>\nendobj\n');
+ const root=offsets.length;add('<< /Type /Catalog /Pages '+pagesId+' 0 R >>');
+ const xref=pdf.length;pdf+='xref\n0 '+offsets.length+'\n0000000000 65535 f \n';
+ for(let i=1;i<offsets.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
+ pdf+='trailer\n<< /Size '+offsets.length+' /Root '+root+' 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+ return new Blob([pdf],{type:'application/pdf'});
+}
+async function exportScorecardsPDF(){
+ renderScorecards();
+ const net=el('netScorecard').querySelector('.scorecard-table'),gross=el('grossScorecard').querySelector('.scorecard-table');
+ if(!net||!gross){alert('No hay tarjetas disponibles para exportar.');return}
+ const blob=makeScorecardPDF([{table:net,title:'CORTA GOLF - TARJETA NETA'},{table:gross,title:'CORTA GOLF - TARJETA GROSS'}]);
+ const file=new File([blob],'CORTA-GOLF-TARJETAS.pdf',{type:'application/pdf'});
+ try{if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'CORTA GOLF - Tarjetas'});return;}}catch(err){if(err&&err.name==='AbortError')return;}
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='CORTA-GOLF-TARJETAS.pdf';a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
 
 function renderScorecards(){
