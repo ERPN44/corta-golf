@@ -592,9 +592,8 @@ function fillBagCommon(id,value){
  const x=el(id);x.innerHTML=savedRoundValues.map(n=>'<option value="'+esc(n)+'">'+moneyFmt(Number(n))+'</option>').join('')+'<option value="__OTHER__">＋ OTRO MONTO</option>';x.value=v;
 }
 function fillBagScore(id,value){
- const x=el(id),v=String(Math.max(0,Math.min(1000,Number(value)||0)));
- x.innerHTML=Array.from({length:21},(_,i)=>'<option value="'+(i*50)+'">'+moneyFmt(i*50)+'</option>').join('')+'<option value="__OTHER__">＋ OTRO MONTO</option>';
- if(![...x.options].some(o=>o.value===v))x.add(new Option(moneyFmt(Number(v))+' (personalizado)',v),x.options.length-1);
+ const x=el(id),v=String(Math.max(0,Math.min(1000,Math.round((Number(value)||0)/50)*50)));
+ x.innerHTML=Array.from({length:21},(_,i)=>'<option value="'+(i*50)+'">'+moneyFmt(i*50)+'</option>').join('');
  x.value=v;
 }
 function fillBagOyes(){
@@ -609,7 +608,7 @@ function bindBagAmount(id,getValue,setValue,label,kind){
   if(value==='__OTHER__'){
    const raw=prompt('Ingresa el valor de '+label+' ($):',String(getValue()));
    if(raw===null){renderCentralWagerBag();return}
-   const clean=String(raw).trim().replace(/[$,\\s]/g,'').replace(',','.');
+   const clean=String(raw).trim().replaceAll('$','').replaceAll(' ','').replaceAll(',','.');
    if(clean===''||!Number.isFinite(Number(clean))||Number(clean)<0||(kind==='score'&&Number(clean)>1000)){
     alert('Captura un monto válido'+(kind==='score'?' entre $0 y $1,000.':', igual o mayor a cero.'));renderCentralWagerBag();return;
    }
