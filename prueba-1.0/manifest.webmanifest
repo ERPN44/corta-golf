@@ -1,12 +1,12 @@
 {
-  "name": "CORTA GOLF · OFICIAL 1.37",
-  "short_name": "CORTA GOLF",
-  "description": "Aplicación oficial de captura y liquidación de CORTA GOLF.",
+  "name": "CORTA y CUENTAS",
+  "short_name": "CORTA",
+  "description": "Aplicación oficial para captura de CORTA GOLF, parejas, matches, skins y liquidaciones.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#06170f",
-  "theme_color": "#10251f",
+  "theme_color": "#0b281b",
   "icons": [
     {
       "src": "icon.svg",
