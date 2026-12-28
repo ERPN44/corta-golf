@@ -1,7 +1,7 @@
 {
-  "name": "CORTA GOLF · PRUEBA 1.0",
-  "short_name": "CORTA PRUEBA",
-  "description": "Prueba de enfrentamientos individuales en CORTA GOLF.",
+  "name": "CORTA GOLF · OFICIAL 1.37",
+  "short_name": "CORTA GOLF",
+  "description": "Aplicación oficial de captura y liquidación de CORTA GOLF.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
