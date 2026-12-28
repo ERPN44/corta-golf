@@ -738,7 +738,7 @@ function getSkinsData(){
 }
 function getOyesSettlementData(){
  const wins=Array.from({length:state.count},()=>0);let played=0;
- state.holes.forEach(h=>{if(!h.saved||Number(h.par)!==3||!Array.isArray(h.oyes))return;const first=h.oyes.findIndex(v=>String(v)==='1');if(first>=0&&first<state.count){wins[first]++;played++}});
+ state.holes.forEach(h=>{if(!h.saved||Number(h.par)!==3||!Array.isArray(h.oyes))return;const assigned=h.oyes.some(v=>v!==''&&v!=null);if(!assigned)return;played++;const first=h.oyes.findIndex(v=>String(v)==='1');if(first>=0&&first<state.count)wins[first]++});
  const value=Math.max(0,Number(state.oyeValue)||0);
  const rows=wins.map((count,i)=>({wins:count,balance:(count*state.count-played)*value}));
  return {rows,played,value};
