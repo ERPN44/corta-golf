@@ -586,6 +586,51 @@ let savedRoundValues=loadRoundValues();
 function saveRoundValue(value){const v=String(value);if(v===''||!Number.isFinite(Number(v))||Number(v)<0)return;savedRoundValues=[...new Set([...savedRoundValues,v])].sort((a,b)=>Number(a)-Number(b));try{localStorage.setItem(ROUND_VALUES_KEY,JSON.stringify(savedRoundValues))}catch(e){}}
 function renderRoundValueSelect(id,current){const x=el(id);const v=String(current??'50');if(v!==''&&!savedRoundValues.includes(v))saveRoundValue(v);x.innerHTML='<option value="">Seleccionar monto</option>'+savedRoundValues.map(n=>'<option value="'+esc(n)+'" '+(v===n?'selected':'')+'>'+moneyFmt(Number(n))+'</option>').join('')+'<option value="__OTHER__">＋ OTRO MONTO</option>';x.value=v;}
 function bindPointValueSelect(){const x=el('pointValue');const current=String(state.pointValue??10);if(current!==''&&!savedRoundValues.includes(current))saveRoundValue(current);x.innerHTML='<option value="">Seleccionar monto</option>'+savedRoundValues.map(n=>'<option value="'+esc(n)+'" '+(current===n?'selected':'')+'>'+moneyFmt(Number(n))+'</option>').join('')+'<option value="__OTHER__">＋ OTRO MONTO</option>';x.value=current;x.onchange=()=>{if(x.value==='__OTHER__'){const raw=prompt('Escribe el valor de la raya ($):',String(state.pointValue??10));if(raw===null){bindPointValueSelect();return}const clean=String(raw).trim().replace(/[$,\\s]/g,'');if(clean===''||!Number.isFinite(Number(clean))||Number(clean)<0){alert('Captura un monto válido, igual o mayor a cero.');bindPointValueSelect();return}saveRoundValue(clean);state.pointValue=Number(clean);}else if(x.value!==''){state.pointValue=Number(x.value);}persist();bindPointValueSelect();};}
+
+function fillBagCommon(id,value){
+ const v=String(value??0);if(!savedRoundValues.includes(v))saveRoundValue(v);
+ const x=el(id);x.innerHTML=savedRoundValues.map(n=>'<option value="'+esc(n)+'">'+moneyFmt(Number(n))+'</option>').join('')+'<option value="__OTHER__">＋ OTRO MONTO</option>';x.value=v;
+}
+function fillBagScore(id,value){
+ const x=el(id),v=String(Math.max(0,Math.min(1000,Number(value)||0)));
+ x.innerHTML=Array.from({length:21},(_,i)=>'<option value="'+(i*50)+'">'+moneyFmt(i*50)+'</option>').join('')+'<option value="__OTHER__">＋ OTRO MONTO</option>';
+ if(![...x.options].some(o=>o.value===v))x.add(new Option(moneyFmt(Number(v))+' (personalizado)',v),x.options.length-1);
+ x.value=v;
+}
+function fillBagOyes(){
+ const x=el('bagOyesValue'),v=String(Math.max(0,Number(state.oyeValue)||0));
+ x.innerHTML=Array.from({length:21},(_,i)=>'<option value="'+(i*5)+'">'+moneyFmt(i*5)+'</option>').join('')+'<option value="__OTHER__">＋ OTRO MONTO</option>';
+ if(![...x.options].some(o=>o.value===v))x.add(new Option(moneyFmt(Number(v))+' (personalizado)',v),x.options.length-1);
+ x.value=v;
+}
+function bindBagAmount(id,getValue,setValue,label,kind){
+ const x=el(id);x.onchange=()=>{
+  let value=x.value;
+  if(value==='__OTHER__'){
+   const raw=prompt('Ingresa el valor de '+label+' ($):',String(getValue()));
+   if(raw===null){renderCentralWagerBag();return}
+   const clean=String(raw).trim().replace(/[$,\\s]/g,'').replace(',','.');
+   if(clean===''||!Number.isFinite(Number(clean))||Number(clean)<0||(kind==='score'&&Number(clean)>1000)){
+    alert('Captura un monto válido'+(kind==='score'?' entre $0 y $1,000.':', igual o mayor a cero.'));renderCentralWagerBag();return;
+   }
+   value=String(Number(clean));saveRoundValue(value);
+  }
+  setValue(kind==='number'?Number(value):kind==='score'?Number(value):value);
+  persist();renderCentralWagerBag();
+ };
+}
+function renderCentralWagerBag(){
+ fillBagCommon('bagSkinValue',state.skinValue);
+ fillBagOyes();
+ ['first','second','total'].forEach((key,i)=>fillBagCommon(['bagPairFirst','bagPairSecond','bagPairTotal'][i],state.pair.values[i]??'50'));
+ ['first','second','total'].forEach((key,i)=>fillBagScore(['bagScoreFirst','bagScoreSecond','bagScoreTotal'][i],state.scorecardPrizes[key]));
+ ['first','second','total'].forEach((key,i)=>fillBagScore(['bagMatchFirst','bagMatchSecond','bagMatchTotal'][i],state.matchBetDefaults[key]));
+ bindBagAmount('bagSkinValue',()=>state.skinValue,v=>state.skinValue=v,'el Skin','number');
+ bindBagAmount('bagOyesValue',()=>state.oyeValue,v=>state.oyeValue=v,'el O’yes','number');
+ ['first','second','total'].forEach((key,i)=>bindBagAmount(['bagPairFirst','bagPairSecond','bagPairTotal'][i],()=>state.pair.values[i],v=>state.pair.values[i]=v,'la apuesta de Parejas','common'));
+ ['first','second','total'].forEach((key,i)=>bindBagAmount(['bagScoreFirst','bagScoreSecond','bagScoreTotal'][i],()=>state.scorecardPrizes[key],v=>state.scorecardPrizes[key]=v,'la apuesta de Tarjetas','score'));
+ ['first','second','total'].forEach((key,i)=>bindBagAmount(['bagMatchFirst','bagMatchSecond','bagMatchTotal'][i],()=>state.matchBetDefaults[key],v=>state.matchBetDefaults[key]=v,'el valor predeterminado de Matches','score'));
+}
 function bindRoundValueSelect(id,index){const x=el(id);x.onchange=()=>{if(x.value==='__OTHER__'){const raw=prompt('Escribe el nuevo monto de la vuelta ($):',String(state.pair.values[index]??'50'));if(raw===null){renderRoundValueSelect(id,state.pair.values[index]);return}const clean=String(raw).trim().replace(/[$,\s]/g,'');if(clean===''||!Number.isFinite(Number(clean))||Number(clean)<0){alert('Captura un monto válido, igual o mayor a cero.');renderRoundValueSelect(id,state.pair.values[index]);return}saveRoundValue(clean);state.pair.values[index]=clean;}else if(x.value!==''){state.pair.values[index]=x.value;}persist();renderRoundValueSelect(id,state.pair.values[index]);renderPairSummaries();};}
 
 function renderCatalogManager(kind){
