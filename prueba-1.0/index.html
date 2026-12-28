@@ -759,7 +759,7 @@ function scorePrizeResult(from,to,prizeKey){
  if(!complete)return {complete:false,net:Array(n).fill(null),winners:[],shares:Array(n).fill(0),prize:Math.max(0,Number(state.scorecardPrizes[prizeKey])||0)};
  const net=state.players.slice(0,n).map((p,i)=>holes.reduce((sum,h)=>{const hcp=Math.max(0,Number(p.hcp)||0),adv=Number(h.adv),strokes=Math.floor(hcp/18)+(hcp%18>=adv?1:0);return sum+Number(h.scores[i])-strokes},0));
  const low=Math.min(...net),winners=net.map((v,i)=>v===low?i:-1).filter(i=>i>=0),prize=Math.max(0,Number(state.scorecardPrizes[prizeKey])||0),shares=Array(n).fill(0);
- if(winners.length)winners.forEach(i=>shares[i]=prize/winners.length);
+ if(winners.length){const cents=Math.round(prize*100),base=Math.floor(cents/winners.length),remainder=cents-base*winners.length;winners.forEach((i,k)=>shares[i]=(base+(k<remainder?1:0))/100)}
  return {complete:true,net,winners,shares,prize};
 }
 function renderScorePrizeSettlement(){
