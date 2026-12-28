@@ -752,7 +752,7 @@ function renderOyesSettlement(){
   if(select.value==='__OTHER__'){
    const raw=prompt('Ingresa el valor del O’yes en pesos:',String(current));
    if(raw===null){select.value=String(current);return}
-   const parsed=Number(String(raw).trim().replace(/[$,\\s]/g,'').replace(',','.'));
+   const parsed=Number(String(raw).trim().replace(/[$]/g,'').replace(/\\s/g,'').replace(',','.'));
    if(!Number.isFinite(parsed)||parsed<0){alert('Ingresa una cantidad válida, igual o mayor a cero.');select.value=String(current);return}
    state.oyeValue=parsed;
   }else{state.oyeValue=Math.max(0,Number(select.value)||0)}
