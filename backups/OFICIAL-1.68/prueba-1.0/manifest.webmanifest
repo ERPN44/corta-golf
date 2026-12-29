@@ -1,0 +1,18 @@
+{
+  "name": "CORTA y CUENTAS",
+  "short_name": "CORTA y CUENTAS",
+  "description": "Aplicación oficial de CORTA GOLF y CUENTAS.",
+  "start_url": "./index.html?v=oficial-1-37-icon5",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#06170f",
+  "theme_color": "#0b281b",
+  "icons": [
+    {
+      "src": "icon-apple-final.png?v=icon5",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
